@@ -1,0 +1,30 @@
+[Unit]
+Description=JJZL Backend Service
+After=network.target mysql.target
+Documentation=https://your-domain.com/docs
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/jjzl/backend
+Environment="PATH=/opt/jjzl/backend/venv/bin"
+EnvironmentFile=/opt/jjzl/backend/.env
+
+# 使用 Uvicorn 启动
+ExecStart=/opt/jjzl/backend/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
+
+# 重启策略
+Restart=always
+RestartSec=5
+
+# 资源限制
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# 日志配置
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=jjzl-backend
+
+[Install]
+WantedBy=multi-user.target
