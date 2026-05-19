@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: jjzl_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: jjzl_db
+      MYSQL_USER: jjzl
+      MYSQL_PASSWORD: jjzl123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jjzl_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: mysql+pymysql://jjzl:jjzl123@db:3306/jjzl_db?charset=utf8mb4
+      SECRET_KEY: your-secret-key-change-in-production
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:
